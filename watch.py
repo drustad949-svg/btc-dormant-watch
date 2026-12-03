@@ -371,13 +371,17 @@ def window_row(label: str, moves: list[dict]) -> str:
 def build_readme(log: list[dict], state: dict) -> str:
     now = now_utc()
     ok = not state.get("fail_count")
-    last_ok = state.get("last_success_at", "not yet")
+    last_ok = f"{state['last_success_at']} UTC" if state.get("last_success_at") else "none yet"
     if ok:
-        status = (f"**Status: watching.** Last successful check {last_ok} UTC, "
+        status = (f"**Status: watching.** Last successful check {last_ok}, "
                   f"through block {int(state.get('last_block') or 0):,}.")
     else:
-        status = (f"**Status: failing.** The last {state['fail_count']} checks failed "
-                  f"(`{state.get('last_error', '')}`). Last success: {last_ok} UTC.")
+        n = int(state["fail_count"])
+        word = "check" if n == 1 else "checks"
+        label = "failing" if n >= FAIL_ALERT_AFTER else "retrying"
+        status = (f"**Status: {label}.** The last {n} {word} failed "
+                  f"(`{state.get('last_error', '')}`). Last success: {last_ok}. Missed blocks "
+                  "are caught up automatically when a check succeeds.")
 
     def since(hours: float) -> list[dict]:
         cut = now - timedelta(hours=hours)
