@@ -1,8 +1,9 @@
 name: Dormant BTC watch
 
 on:
-  schedule:
-    - cron: "7,37 * * * *"   # every 30 minutes, UTC; GitHub may start a run a few minutes late
+  # Paused while the data source is decided. Remove the two "#" below to resume.
+  # schedule:
+  #   - cron: "7,37 * * * *"   # every 30 minutes, UTC; GitHub may start a run a few minutes late
   workflow_dispatch:          # "Run workflow" button on the Actions tab
   push:                       # also run when the watcher itself changes
     branches: [main]
