@@ -1,6 +1,6 @@
 # Dormant Bitcoin watch
 
-**Status: retrying.** The last 2 checks failed (`HTTP 430 from Blockchair Your IP address is temporary blacklisted due to exceeding usage of API resources. Please apply for an API key by contacting us at info@blockchair.com`). Last success: none yet. Missed blocks are caught up automatically when a check succeeds.
+**Status: retrying.** The last 3 checks failed (`HTTP 430 from Blockchair Your IP address is temporary blacklisted due to exceeding usage of API resources. Please apply for an API key by contacting us at info@blockchair.com`). Last success: none yet. Missed blocks are caught up automatically when a check succeeds.
 
 Logs every spend of coins held at least **5 years** and worth at least **1 BTC**, checking every 30 minutes. Alerts go to an issue that mentions you when coins held **10+ years**, coins whose **public key was already visible on-chain** (P2PK, bare multisig, Taproot), or **100+ BTC** move.
 
