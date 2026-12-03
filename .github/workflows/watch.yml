@@ -1,0 +1,48 @@
+name: Dormant BTC watch
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"   # every 30 minutes, UTC; GitHub may start a run a few minutes late
+  workflow_dispatch:          # "Run workflow" button on the Actions tab
+  push:                       # also run when the watcher itself changes
+    branches: [main]
+    paths: ["watch.py", ".github/workflows/watch.yml"]
+
+permissions:
+  contents: write   # commit data/ and README.md
+  issues: write     # open alert issues that mention you
+
+concurrency:
+  group: dormant-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check for dormant coins
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BLOCKCHAIR_KEY: ${{ secrets.BLOCKCHAIR_KEY }}   # optional; leave unset for the free tier
+          ALERT_MENTION: drustad949-svg
+          MIN_AGE_YEARS: "5"
+          MIN_BTC: "1"
+          ALERT_AGE_YEARS: "10"
+          ALERT_BTC: "100"
+        run: python3 watch.py
+
+      - name: Save log and dashboard
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data README.md
+          if git diff --cached --quiet; then
+            echo "Nothing changed"
+            exit 0
+          fi
+          git commit -q -m "Dormant watch $(date -u '+%Y-%m-%d %H:%M') UTC"
+          git pull -q --rebase
+          git push -q
